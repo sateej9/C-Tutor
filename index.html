@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ Tutor - Learn C++ Programming</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">C++ Tutor</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#tutorials">Tutorials</a></li>
+                <li><a href="#exercises">Exercises</a></li>
+                <li><a href="#tests">Tests</a></li>
+                <li><a href="about.html">About</a></li>
+                <!-- <li><a href="terms.html">Terms</a></li> -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <!-- 4D Animated Background Elements -->
+        <div class="hero-background">
+            <div class="animated-cube cube-1"></div>
+            <div class="animated-cube cube-2"></div>
+            <div class="animated-cube cube-3"></div>
+            <div class="animated-sphere sphere-1"></div>
+            <div class="animated-sphere sphere-2"></div>
+            <div class="animated-torus torus-1"></div>
+        </div>
+        
+        <div class="container hero-content">
+            <h1>Master C++ Programming</h1>
+            <p>Learn C++ from basics to advanced concepts with interactive tutorials and hands-on exercises</p>
+            <a href="#tutorials" class="btn btn-primary">Start Learning</a>
+        </div>
+    </section>
+
+    <!-- Tutorials Section -->
+    <section id="tutorials" class="tutorials">
+        <div class="container">
+            <h2>C++ Tutorials</h2>
+            <div class="tutorial-grid">
+                <div class="tutorial-card" onclick="loadTutorial(0)">
+                    <h3>1. Getting Started</h3>
+                    <p>Introduction to C++ and setup</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(1)">
+                    <h3>2. Variables & Data Types</h3>
+                    <p>Learn about variables, types, and declarations</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(2)">
+                    <h3>3. Operators</h3>
+                    <p>Arithmetic, logical, and comparison operators</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(3)">
+                    <h3>4. Control Flow</h3>
+                    <p>If-else, loops, and switch statements</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(4)">
+                    <h3>5. Functions</h3>
+                    <p>Define and use functions effectively</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(5)">
+                    <h3>6. Arrays & Vectors</h3>
+                    <p>Store and manage multiple values</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(6)">
+                    <h3>7. Pointers & References</h3>
+                    <p>Master memory addresses and pointer operations</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(7)">
+                    <h3>8. Strings</h3>
+                    <p>Work with text and string manipulation</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(8)">
+                    <h3>9. Object-Oriented Programming</h3>
+                    <p>Classes, objects, and encapsulation</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(9)">
+                    <h3>10. Inheritance</h3>
+                    <p>Reuse code through class inheritance</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(10)">
+                    <h3>11. Polymorphism</h3>
+                    <p>Virtual functions and function overriding</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(11)">
+                    <h3>12. File Handling</h3>
+                    <p>Read and write files in C++</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(12)">
+                    <h3>13. Exception Handling</h3>
+                    <p>Try, catch, and throw for error handling</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(13)">
+                    <h3>14. Templates</h3>
+                    <p>Generic programming with templates</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(14)">
+                    <h3>15. Standard Template Library (STL)</h3>
+                    <p>Containers, iterators, and algorithms</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(15)">
+                    <h3>16. Dynamic Memory</h3>
+                    <p>new, delete, and memory management</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(16)">
+                    <h3>17. Operator Overloading</h3>
+                    <p>Customize operators for custom types</p>
+                </div>
+                <div class="tutorial-card" onclick="loadTutorial(17)">
+                    <h3>18. Namespaces</h3>
+                    <p>Organize code with namespaces</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tutorial Content Modal -->
+    <div id="tutorialModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeTutorial()">&times;</span>
+            <div id="tutorialBody"></div>
+        </div>
+    </div>
+
+    <!-- Exercises Section -->
+    <section id="exercises" class="exercises">
+        <div class="container">
+            <h2>Practice Exercises</h2>
+            <div class="exercise-container">
+                <div class="exercise-card">
+                    <h3>Exercise 1: Hello World</h3>
+                    <p>Write a program that prints "Hello, C++!"</p>
+                    <button class="btn btn-secondary" onclick="showExercise(1)">View Solution</button>
+                </div>
+                <div class="exercise-card">
+                    <h3>Exercise 2: Sum of Two Numbers</h3>
+                    <p>Create a function that adds two numbers</p>
+                    <button class="btn btn-secondary" onclick="showExercise(2)">View Solution</button>
+                </div>
+                <div class="exercise-card">
+                    <h3>Exercise 3: Even or Odd</h3>
+                    <p>Check if a number is even or odd</p>
+                    <button class="btn btn-secondary" onclick="showExercise(3)">View Solution</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Modal -->
+    <div id="solutionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSolution()">&times;</span>
+            <div id="solutionBody"></div>
+        </div>
+    </div>
+
+    <!-- Tests Section -->
+    <section id="tests" class="tests">
+        <div class="container">
+            <h2>Test Your Knowledge</h2>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>Beginner Test</h3>
+                    <p>Topics: Getting Started, Variables, Operators, Control Flow (10 questions)</p>
+                    <button class="btn btn-secondary" onclick="startTest(1)">Start Test</button>
+                </div>
+                <div class="test-card">
+                    <h3>Intermediate Test</h3>
+                    <p>Topics: Functions, Arrays, Pointers, Strings (10 questions)</p>
+                    <button class="btn btn-secondary" onclick="startTest(2)">Start Test</button>
+                </div>
+                <div class="test-card">
+                    <h3>Advanced Test</h3>
+                    <p>Topics: OOP, Inheritance, Polymorphism, STL (10 questions)</p>
+                    <button class="btn btn-secondary" onclick="startTest(3)">Start Test</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Test Modal -->
+    <div id="testModal" class="modal">
+        <div class="modal-content test-modal">
+            <span class="close" onclick="closeTest()">&times;</span>
+            <div id="testContent"></div>
+        </div>
+    </div>
+
+    <!-- Test Results Modal -->
+    <div id="resultsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeResults()">&times;</span>
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 C++ Tutor. All rights reserved. | <a href="about.html">About</a> | <a href="terms.html">Terms</a> | <a href="#">Contact</a></p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
