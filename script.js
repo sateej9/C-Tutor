@@ -1,10 +1,342 @@
+// Progress Tracking System
+class ProgressTracker {
+    constructor() {
+        this.storageKey = 'cppTutorProgress';
+        this.completedTutorials = this.loadProgress();
+    }
+
+    loadProgress() {
+        const saved = localStorage.getItem(this.storageKey);
+        return saved ? JSON.parse(saved) : [];
+    }
+
+    saveProgress() {
+        localStorage.setItem(this.storageKey, JSON.stringify(this.completedTutorials));
+        this.updateProgressDisplay();
+    }
+
+    markComplete(index) {
+        if (!this.completedTutorials.includes(index)) {
+            this.completedTutorials.push(index);
+            this.saveProgress();
+        }
+    }
+
+    isComplete(index) {
+        return this.completedTutorials.includes(index);
+    }
+
+    getProgress() {
+        const total = 25;
+        const completed = this.completedTutorials.length;
+        return { completed, total, percentage: Math.round((completed / total) * 100) };
+    }
+
+    updateProgressDisplay() {
+        const { completed, total, percentage } = this.getProgress();
+        const remaining = total - completed;
+
+        const completedCountEl = document.getElementById('completedCount');
+        const progressPercentEl = document.getElementById('progressPercent');
+        const remainingCountEl = document.getElementById('remainingCount');
+        const progressBarFill = document.getElementById('progressBarFill');
+
+        if (completedCountEl) completedCountEl.textContent = completed;
+        if (progressPercentEl) progressPercentEl.textContent = percentage + '%';
+        if (remainingCountEl) remainingCountEl.textContent = remaining;
+        if (progressBarFill) progressBarFill.style.width = percentage + '%';
+
+        this.updateTutorialList();
+
+        // Check if 100% completed and show celebration
+        if (percentage === 100) {
+            showCelebration();
+        }
+    }
+
+    updateTutorialList() {
+        const list = document.getElementById('tutorialProgressList');
+        if (!list) return;
+
+        const tutorialNames = [
+            'Getting Started', 'Variables & Data Types', 'Operators', 'Control Flow',
+            'Functions', 'Arrays & Vectors', 'Pointers & References', 'Strings',
+            'OOP', 'Inheritance', 'Polymorphism', 'File Handling', 'Exception Handling',
+            'Templates', 'STL', 'Dynamic Memory', 'Operator Overloading', 'Namespaces',
+            'Smart Pointers', 'Lambda Functions', 'Multithreading', 'Regular Expressions',
+            'Move Semantics', 'Design Patterns', 'Advanced Tips'
+        ];
+
+        list.innerHTML = tutorialNames.map((name, idx) => `
+            <div class="tutorial-item ${this.completedTutorials.includes(idx) ? 'completed' : ''}">
+                <span class="tutorial-item-check">${this.completedTutorials.includes(idx) ? '✓' : '○'}</span>
+                <span class="tutorial-item-name">${(idx + 1)}. ${name}</span>
+                <button class="tutorial-item-btn ${this.completedTutorials.includes(idx) ? 'btn-checked' : ''}" onclick="progressTracker.toggleComplete(${idx})">
+                    ${this.completedTutorials.includes(idx) ? 'Done' : 'Mark Done'}
+                </button>
+            </div>
+        `).join('');
+    }
+
+    toggleComplete(index) {
+        if (this.completedTutorials.includes(index)) {
+            this.completedTutorials = this.completedTutorials.filter(i => i !== index);
+        } else {
+            this.completedTutorials.push(index);
+        }
+        this.saveProgress();
+    }
+}
+
+let progressTracker;
+
+// Function for new layout
+function loadTutorial(index) {
+    const tutorialBody = document.getElementById('tutorialBody');
+    if (tutorialBody && tutorials[index]) {
+        tutorialBody.innerHTML = tutorials[index].content;
+        // Highlight code blocks
+        document.querySelectorAll('pre code').forEach(block => {
+            hljs.highlightElement(block);
+        });
+        // Scroll to top
+        window.scrollTo(0, 0);
+    }
+}
+
+function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+}
+
+// Load dark mode preference
+window.addEventListener('DOMContentLoaded', function() {
+    const darkMode = localStorage.getItem('darkMode') === 'true';
+    if (darkMode) {
+        document.body.classList.add('dark-mode');
+    }
+});
+
+// Upgrade button functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const upgradeBtn = document.querySelector('.btn-premium');
+    if (upgradeBtn) {
+        upgradeBtn.addEventListener('click', function() {
+            alert('🚀 Premium Features Coming Soon!\n\nUpgrade your account to:\n✓ Remove ads\n✓ Access to premium exercises\n✓ Certificate of completion\n✓ Priority support');
+        });
+    }
+
+    // Exercise checkbox functionality
+    const checkboxes = document.querySelectorAll('.option .checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('click', function() {
+            const option = this.parentElement;
+            const allOptions = option.parentElement.querySelectorAll('.option');
+            allOptions.forEach(opt => opt.classList.remove('selected'));
+            option.classList.add('selected');
+            this.textContent = '☑';
+            allOptions.forEach(opt => {
+                if (opt !== option) {
+                    opt.querySelector('.checkbox').textContent = '☐';
+                }
+            });
+        });
+    });
+
+    // Submit answer button
+    const submitBtn = document.querySelector('.exercises-section .btn-primary');
+    if (submitBtn) {
+        submitBtn.addEventListener('click', function() {
+            const selected = document.querySelector('.exercise-options .option.selected');
+            if (selected) {
+                const answer = selected.querySelector('span:last-child').textContent;
+                if (answer.includes('container')) {
+                    alert('✓ Correct! A variable is a named container for storing values.');
+                } else {
+                    alert('✗ Incorrect. Try again! A variable is a named container for storing values.');
+                }
+            } else {
+                alert('Please select an answer first!');
+            }
+        });
+    }
+
+    // See all exercises button
+    const seeExercisesBtn = document.querySelector('.exercises-section .btn-secondary');
+    if (seeExercisesBtn) {
+        seeExercisesBtn.addEventListener('click', function() {
+            alert('📚 Exercises Section\n\nAvailable exercises:\n1. Variables in C++\n2. Data types\n3. Operators\n4. Control Flow\n5. Functions\n\nMore coming soon!');
+        });
+    }
+
+    // Start Quiz button
+    const startQuizBtn = document.querySelector('.quiz-section .btn-primary');
+    if (startQuizBtn) {
+        startQuizBtn.addEventListener('click', function() {
+            const quizWindow = window.open('', 'Quiz', 'width=600,height=700');
+            quizWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>C++ Quiz</title>
+                    <style>
+                        * { margin: 0; padding: 0; box-sizing: border-box; }
+                        body { font-family: Arial; background: #fff5e6; padding: 2rem; }
+                        .quiz-container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; }
+                        h1 { color: #ff8c00; margin-bottom: 1.5rem; }
+                        .question { margin-bottom: 1.5rem; }
+                        label { display: block; margin: 0.5rem 0; }
+                        input[type="radio"] { margin-right: 0.5rem; }
+                        button { background: #ff8c00; color: white; padding: 0.8rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+                        button:hover { background: #ff7a00; }
+                        .result { margin-top: 1rem; padding: 1rem; border-radius: 4px; text-align: center; }
+                        .correct { background: #d4edda; color: #155724; }
+                        .incorrect { background: #f8d7da; color: #721c24; }
+                    </style>
+                </head>
+                <body>
+                    <div class="quiz-container">
+                        <h1>C++ Quiz - 5 Questions</h1>
+                        <div id="quiz"></div>
+                        <button onclick="submitQuiz()">Submit Quiz</button>
+                        <div id="result"></div>
+                    </div>
+                    <script>
+                        const questions = [
+                            { q: 'What does C++ stand for?', opts: ['C Plus Plus', 'C Programming', 'Code Plus'], ans: 0 },
+                            { q: 'Which is the correct header for input/output?', opts: ['<iostream>', '<stdio>', '<input>'], ans: 0 },
+                            { q: 'What is the entry point of a C++ program?', opts: ['start()', 'main()', 'begin()'], ans: 1 },
+                            { q: 'Which is NOT a data type in C++?', opts: ['int', 'string', 'script'], ans: 2 },
+                            { q: 'What is the output operator in C++?', opts: ['<<', '>>', '||'], ans: 0 }
+                        ];
+                        
+                        const quizDiv = document.getElementById('quiz');
+                        questions.forEach((q, i) => {
+                            let html = '<div class="question"><p><strong>' + (i+1) + '. ' + q.q + '</strong></p>';
+                            q.opts.forEach((opt, j) => {
+                                html += '<label><input type="radio" name="q' + i + '" value="' + j + '"> ' + opt + '</label>';
+                            });
+                            html += '</div>';
+                            quizDiv.innerHTML += html;
+                        });
+                        
+                        function submitQuiz() {
+                            let score = 0;
+                            questions.forEach((q, i) => {
+                                const selected = document.querySelector('input[name="q' + i + '"]:checked');
+                                if (selected && parseInt(selected.value) === q.ans) score++;
+                            });
+                            const resultDiv = document.getElementById('result');
+                            const percentage = (score / questions.length) * 100;
+                            resultDiv.innerHTML = '<div class="result ' + (percentage >= 60 ? 'correct' : 'incorrect') + '"><p>Your Score: ' + score + '/' + questions.length + ' (' + Math.round(percentage) + '%)</p><p>' + (percentage >= 60 ? '✓ Pass!' : '✗ Try Again!') + '</p></div>';
+                        }
+                    </script>
+                </body>
+                </html>
+            `);
+        });
+    }
+
+    // Get Certified button
+    const getCertBtn = document.querySelector('.certification-section .btn-primary');
+    if (getCertBtn) {
+        getCertBtn.addEventListener('click', function() {
+            const { completed, total } = progressTracker.getProgress();
+            if (completed === total) {
+                alert('🎓 Congratulations!\n\nYou have successfully completed all 25 C++ tutorials!\n\nYour certificate has been generated and can be downloaded from your account.');
+            } else {
+                alert('⏳ Almost There!\n\nComplete all ' + total + ' tutorials to earn your C++ certificate.\nCurrent progress: ' + completed + '/' + total);
+            }
+        });
+    }
+
+    // Video navigation buttons
+    const videoBtns = document.querySelectorAll('.video-nav .btn-secondary');
+    if (videoBtns.length >= 2) {
+        videoBtns[0].addEventListener('click', function() {
+            alert('← Previous Video\n\nThis would navigate to the previous video in the playlist.');
+        });
+        videoBtns[1].addEventListener('click', function() {
+            alert('Next Video →\n\nThis would navigate to the next video in the playlist.');
+        });
+    }
+
+    // Reference cards click functionality
+    const referenceCards = document.querySelectorAll('.reference-card');
+    referenceCards.forEach(card => {
+        card.addEventListener('click', function() {
+            const title = this.querySelector('h4').textContent;
+            alert('📖 ' + title + '\n\nDetailed reference page for:\n' + title + '\n\nThis section contains comprehensive documentation and examples.');
+        });
+    });
+
+    // Footer links
+    const footerLinks = document.querySelectorAll('.footer a');
+    footerLinks.forEach(link => {
+        if (link.getAttribute('href') === '#') {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const text = this.textContent;
+                alert('📚 ' + text + '\n\nNavigating to: ' + text);
+            });
+        }
+    });
+});
+
+// Enhanced Sidebar Link Handlers with Accessibility
+function initializeSidebarLinks() {
+    const sidebarLinks = document.querySelectorAll('.sidebar-menu a');
+    
+    sidebarLinks.forEach(link => {
+        // Add keyboard support (Enter and Space)
+        link.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                this.click();
+            }
+        });
+        
+        // Add visual feedback
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Remove previous active state
+            sidebarLinks.forEach(l => l.parentElement.classList.remove('active'));
+            
+            // Add active state to clicked link
+            this.parentElement.classList.add('active');
+        });
+    });
+}
+
 // Loading Animation
 window.addEventListener('load', function() {
+    // Initialize progress tracker
+    progressTracker = new ProgressTracker();
+    progressTracker.updateProgressDisplay();
+
+    // Initialize sidebar links
+    initializeSidebarLinks();
+
     const loadingSpinner = document.getElementById('loadingSpinner');
     if (loadingSpinner) {
         setTimeout(() => {
             loadingSpinner.classList.add('hidden');
         }, 1500);
+    }
+    
+    // Load first tutorial on page load
+    const tutorialBody = document.getElementById('tutorialBody');
+    if (tutorialBody && tutorials[0]) {
+        tutorialBody.innerHTML = tutorials[0].content;
+        document.querySelectorAll('pre code').forEach(block => {
+            hljs.highlightElement(block);
+        });
+        // Mark first link as active
+        const firstLink = document.querySelector('.sidebar-menu li:first-child');
+        if (firstLink) {
+            firstLink.classList.add('active');
+        }
     }
 });
 
@@ -984,8 +1316,395 @@ greet();  // No need for MyNamespace::</code></pre>
                 </ul>
             </div>
         `
+    },
+    {
+        title: "Smart Pointers",
+        content: `
+            <div class="tutorial-content">
+                <h2>19. Smart Pointers</h2>
+                <p>Smart pointers automatically manage memory and prevent memory leaks.</p>
+                
+                <h3>Types of Smart Pointers</h3>
+                <ul>
+                    <li><code>unique_ptr</code> - Exclusive ownership of an object</li>
+                    <li><code>shared_ptr</code> - Shared ownership of an object</li>
+                    <li><code>weak_ptr</code> - Non-owning reference to shared_ptr</li>
+                </ul>
+                
+                <h3>unique_ptr Example</h3>
+                <p class="example-label">Example: unique_ptr</p>
+                <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+using namespace std;
+
+class Person {
+public:
+    Person(string name) { cout << name << " created" << endl; }
+    ~Person() { cout << "Destroyed" << endl; }
+};
+
+int main() {
+    {
+        unique_ptr&lt;Person&gt; p1(new Person("Alice"));
+        // p1 automatically deleted when scope ends
+    }
+    return 0;
+}</code></pre>
+                
+                <h3>shared_ptr Example</h3>
+                <pre><code class="language-cpp">shared_ptr&lt;Person&gt; p1(new Person("Bob"));
+shared_ptr&lt;Person&gt; p2 = p1;  // Both share ownership
+cout << p1.use_count() << endl;  // Output: 2</code></pre>
+                
+                <h3>Benefits</h3>
+                <ul>
+                    <li>Automatic memory management</li>
+                    <li>Prevents memory leaks</li>
+                    <li>Exception-safe</li>
+                    <li>Clear ownership semantics</li>
+                </ul>
+            </div>
+        `
+    },
+    {
+        title: "Lambda Functions",
+        content: `
+            <div class="tutorial-content">
+                <h2>20. Lambda Functions</h2>
+                <p>Lambda functions are inline anonymous functions useful for short, simple operations.</p>
+                
+                <h3>Lambda Syntax</h3>
+                <pre><code class="language-cpp">[capture](parameters) -&gt; return_type {
+    // function body
+}</code></pre>
+                
+                <h3>Basic Example</h3>
+                <p class="example-label">Example: Simple Lambda</p>
+                <pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // Lambda with no parameters
+    auto greet = []() { cout << "Hello!" << endl; };
+    greet();
+    
+    // Lambda with parameters
+    auto add = [](int a, int b) { return a + b; };
+    cout << add(5, 3) << endl;  // Output: 8
+    
+    return 0;
+}</code></pre>
+                
+                <h3>Capture Clause</h3>
+                <pre><code class="language-cpp">int x = 10;
+auto add_x = [x](int a) { return a + x; };  // Capture by value
+cout << add_x(5) << endl;  // Output: 15
+
+auto multiply_x = [&x](int a) { return a * x; };  // Capture by reference
+x = 20;
+cout << multiply_x(5) << endl;  // Output: 100</code></pre>
+                
+                <h3>With STL</h3>
+                <pre><code class="language-cpp">vector&lt;int&gt; nums = {1, 2, 3, 4, 5};
+sort(nums.begin(), nums.end(), 
+     [](int a, int b) { return a &gt; b; });  // Sort descending</code></pre>
+            </div>
+        `
+    },
+    {
+        title: "Multithreading",
+        content: `
+            <div class="tutorial-content">
+                <h2>21. Multithreading</h2>
+                <p>Multithreading allows concurrent execution of code for better performance.</p>
+                
+                <h3>Creating Threads</h3>
+                <p class="example-label">Example: Basic Threading</p>
+                <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;thread&gt;
+using namespace std;
+
+void printNumbers() {
+    for (int i = 0; i &lt; 5; i++) {
+        cout << i << " ";
+    }
+}
+
+int main() {
+    thread t1(printNumbers);
+    thread t2(printNumbers);
+    
+    t1.join();  // Wait for thread 1 to finish
+    t2.join();  // Wait for thread 2 to finish
+    
+    return 0;
+}</code></pre>
+                
+                <h3>Thread with Parameters</h3>
+                <pre><code class="language-cpp">void printMessage(string msg) {
+    cout << msg << endl;
+}
+
+thread t(printMessage, "Hello from thread!");
+t.join();</code></pre>
+                
+                <h3>Mutex for Synchronization</h3>
+                <pre><code class="language-cpp">#include &lt;mutex&gt;
+
+mutex mtx;
+
+void critical_section() {
+    mtx.lock();
+    cout << "Safe access" << endl;
+    mtx.unlock();
+}</code></pre>
+                
+                <h3>Key Concepts</h3>
+                <ul>
+                    <li>Create threads with std::thread</li>
+                    <li>Use join() to wait for completion</li>
+                    <li>Use mutex for thread synchronization</li>
+                    <li>Avoid race conditions</li>
+                </ul>
+            </div>
+        `
+    },
+    {
+        title: "Regular Expressions",
+        content: `
+            <div class="tutorial-content">
+                <h2>22. Regular Expressions</h2>
+                <p>Regular expressions are patterns for matching and manipulating strings.</p>
+                
+                <h3>Basic Pattern Matching</h3>
+                <p class="example-label">Example: Regex Basics</p>
+                <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;regex&gt;
+using namespace std;
+
+int main() {
+    string text = "Hello123World456";
+    regex pattern("[0-9]+");  // Match digits
+    
+    smatch match;
+    if (regex_search(text, match, pattern)) {
+        cout << "Found: " << match[0] << endl;  // Output: 123
+    }
+    
+    return 0;
+}</code></pre>
+                
+                <h3>Common Patterns</h3>
+                <pre><code class="language-cpp">regex email("[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}");
+regex phone("[0-9]{3}-[0-9]{3}-[0-9]{4}");
+regex word("\\\\b[a-z]+\\\\b");  // Match words</code></pre>
+                
+                <h3>String Replacement</h3>
+                <pre><code class="language-cpp">string text = "Hello 123 World";
+string result = regex_replace(text, regex("[0-9]+"), "###");
+// Output: Hello ### World</code></pre>
+                
+                <h3>Match All Occurrences</h3>
+                <pre><code class="language-cpp">sregex_iterator it(text.begin(), text.end(), pattern);
+sregex_iterator end;
+for (; it != end; ++it) {
+    cout << it-&gt;str() << endl;
+}</code></pre>
+            </div>
+        `
+    },
+    {
+        title: "Move Semantics",
+        content: `
+            <div class="tutorial-content">
+                <h2>23. Move Semantics</h2>
+                <p>Move semantics improve performance by avoiding unnecessary copies.</p>
+                
+                <h3>Rvalue References</h3>
+                <p class="example-label">Example: Move Constructor</p>
+                <pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+class MyClass {
+private:
+    int* data;
+public:
+    // Copy constructor
+    MyClass(const MyClass& other) {
+        data = new int(*other.data);
+    }
+    
+    // Move constructor
+    MyClass(MyClass&& other) noexcept {
+        data = other.data;
+        other.data = nullptr;
+    }
+};
+
+int main() {
+    MyClass obj1;
+    MyClass obj2 = move(obj1);  // Uses move constructor
+    return 0;
+}</code></pre>
+                
+                <h3>Move Assignment Operator</h3>
+                <pre><code class="language-cpp">MyClass& operator=(MyClass&& other) noexcept {
+    if (this != &other) {
+        delete data;
+        data = other.data;
+        other.data = nullptr;
+    }
+    return *this;
+}</code></pre>
+                
+                <h3>Benefits</h3>
+                <ul>
+                    <li>Avoid expensive copies</li>
+                    <li>Improve performance</li>
+                    <li>Enable efficient resource management</li>
+                    <li>Useful for temporary objects</li>
+                </ul>
+                
+                <h3>std::move</h3>
+                <pre><code class="language-cpp">vector&lt;string&gt; vec;
+string str = "Hello";
+vec.push_back(move(str));  // Move instead of copy</code></pre>
+            </div>
+        `
+    },
+    {
+        title: "Design Patterns",
+        content: `
+            <div class="tutorial-content">
+                <h2>24. Design Patterns</h2>
+                <p>Design patterns are proven solutions to common programming problems.</p>
+                
+                <h3>Singleton Pattern</h3>
+                <p class="example-label">Example: Singleton</p>
+                <pre><code class="language-cpp">class Singleton {
+private:
+    static Singleton* instance;
+    Singleton() {}
+public:
+    static Singleton* getInstance() {
+        if (instance == nullptr) {
+            instance = new Singleton();
+        }
+        return instance;
+    }
+};
+
+Singleton* Singleton::instance = nullptr;</code></pre>
+                
+                <h3>Factory Pattern</h3>
+                <pre><code class="language-cpp">class Shape {
+public:
+    virtual void draw() = 0;
+};
+
+class Circle : public Shape {
+public:
+    void draw() override { cout << "Circle" << endl; }
+};
+
+class ShapeFactory {
+public:
+    static Shape* createShape(string type) {
+        if (type == "circle") return new Circle();
+        return nullptr;
+    }
+};</code></pre>
+                
+                <h3>Observer Pattern</h3>
+                <pre><code class="language-cpp">class Observer {
+public:
+    virtual void update() = 0;
+};
+
+class Subject {
+private:
+    vector&lt;Observer*&gt; observers;
+public:
+    void attach(Observer* obs) {
+        observers.push_back(obs);
+    }
+    
+    void notify() {
+        for (auto obs : observers) {
+            obs-&gt;update();
+        }
+    }
+};</code></pre>
+                
+                <h3>Common Patterns</h3>
+                <ul>
+                    <li>Creational: Singleton, Factory, Builder</li>
+                    <li>Structural: Adapter, Decorator, Facade</li>
+                    <li>Behavioral: Observer, Strategy, Command</li>
+                </ul>
+            </div>
+        `
+    },
+    {
+        title: "Advanced Tips & Tricks",
+        content: `
+            <div class="tutorial-content">
+                <h2>25. Advanced Tips & Tricks</h2>
+                <p>Useful tips and techniques for professional C++ development.</p>
+                
+                <h3>RAII (Resource Acquisition Is Initialization)</h3>
+                <p class="example-label">Example: RAII</p>
+                <pre><code class="language-cpp">class File {
+private:
+    FILE* handle;
+public:
+    File(const char* name) {
+        handle = fopen(name, "r");
+    }
+    ~File() {
+        if (handle) fclose(handle);
+    }
+};
+
+// File automatically closed when scope ends
+{
+    File f("data.txt");
+}</code></pre>
+                
+                <h3>Type Traits</h3>
+                <pre><code class="language-cpp">#include &lt;type_traits&gt;
+
+template&lt;typename T&gt;
+void process(T value) {
+    if (is_integral_v&lt;T&gt;) {
+        cout << "Integer type" << endl;
+    } else if (is_floating_point_v&lt;T&gt;) {
+        cout << "Floating point" << endl;
+    }
+}</code></pre>
+                
+                <h3>Variadic Templates</h3>
+                <pre><code class="language-cpp">template&lt;typename... Args&gt;
+void print(Args... args) {
+    // Process variable number of arguments
+}
+
+print(1, 2.5, "hello");  // Works with any number of args</code></pre>
+                
+                <h3>Best Practices</h3>
+                <ul>
+                    <li>Use const correctness</li>
+                    <li>Prefer references over pointers</li>
+                    <li>Use auto for cleaner code</li>
+                    <li>Write exception-safe code</li>
+                    <li>Use smart pointers instead of raw pointers</li>
+                    <li>Profile before optimizing</li>
+                </ul>
+            </div>
+        `
     }
 ];
+
 
 // Solutions for exercises
 const solutions = {
@@ -2099,3 +2818,312 @@ document.addEventListener('DOMContentLoaded', function() {
         modal.style.overscrollBehavior = 'contain';
     });
 });
+
+// ============ CODE COMPILER FUNCTIONALITY ============
+
+// Default code templates
+const defaultCode = `#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello World!" << endl;
+    return 0;
+}`;
+
+// Judge0 API configuration
+const JUDGE0_API = 'https://judge0-ce.p.rapidapi.com/submissions';
+const JUDGE0_HOST = 'judge0-ce.p.rapidapi.com';
+
+// Function to run code using Judge0 API
+async function runCode() {
+    const codeEditor = document.getElementById('codeEditor');
+    const outputBox = document.getElementById('codeOutput');
+    const statusEl = document.getElementById('executionStatus');
+    const runBtn = document.querySelector('.btn-run');
+    
+    if (!codeEditor) return;
+
+    const code = codeEditor.value;
+    
+    if (!code.trim()) {
+        outputBox.textContent = 'Error: No code to run!';
+        statusEl.textContent = 'Failed';
+        statusEl.className = 'error';
+        return;
+    }
+
+    // Disable run button and show loading state
+    runBtn.disabled = true;
+    runBtn.textContent = '⏳ Running...';
+    statusEl.textContent = 'Compiling...';
+    statusEl.className = 'running';
+    outputBox.textContent = 'Compiling and running code...';
+
+    try {
+        // First, submit the code for compilation and execution
+        const response = await fetch('https://judge0-ce.p.rapidapi.com/submissions?base64_encoded=false&wait=true', {
+            method: 'POST',
+            headers: {
+                'x-rapidapi-key': 'e5e0d46d9amsh8fbef9f2fc50f7cp101cfajsn96e6a6f06d5b',
+                'x-rapidapi-host': 'judge0-ce.p.rapidapi.com',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                language_id: 54, // C++ (GCC 9.2.0)
+                source_code: code,
+                stdin: '',
+                expected_output: ''
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        // Display results
+        if (result.status_id === 3) { // Accepted
+            outputBox.textContent = result.stdout || '(No output)';
+            statusEl.textContent = '✓ Success';
+            statusEl.className = 'success';
+        } else if (result.status_id === 5) { // Compilation Error
+            outputBox.textContent = result.compile_output || 'Compilation error';
+            statusEl.textContent = '✗ Compilation Error';
+            statusEl.className = 'error';
+        } else if (result.status_id === 6) { // Runtime Error
+            outputBox.textContent = result.stderr || 'Runtime error';
+            statusEl.textContent = '✗ Runtime Error';
+            statusEl.className = 'error';
+        } else if (result.status_id === 4) { // Time Limit Exceeded
+            outputBox.textContent = 'Time limit exceeded';
+            statusEl.textContent = '✗ TLE';
+            statusEl.className = 'error';
+        } else {
+            // In progress - poll for results
+            const statusId = result.token;
+            let attempts = 0;
+            const maxAttempts = 10;
+
+            while (attempts < maxAttempts) {
+                attempts++;
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                const statusResponse = await fetch(`https://judge0-ce.p.rapidapi.com/submissions/${statusId}`, {
+                    headers: {
+                        'x-rapidapi-key': 'e5e0d46d9amsh8fbef9f2fc50f7cp101cfajsn96e6a6f06d5b',
+                        'x-rapidapi-host': 'judge0-ce.p.rapidapi.com'
+                    }
+                });
+
+                const statusResult = await statusResponse.json();
+
+                if (statusResult.status_id >= 3) {
+                    if (statusResult.status_id === 3) {
+                        outputBox.textContent = statusResult.stdout || '(No output)';
+                        statusEl.textContent = '✓ Success';
+                        statusEl.className = 'success';
+                    } else {
+                        outputBox.textContent = statusResult.stderr || statusResult.compile_output || 'Error occurred';
+                        statusEl.textContent = '✗ Error';
+                        statusEl.className = 'error';
+                    }
+                    break;
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Error running code:', error);
+        outputBox.textContent = `Error: ${error.message}\n\nMake sure your code is valid C++ and doesn't rely on file I/O or external libraries.`;
+        statusEl.textContent = '✗ Error';
+        statusEl.className = 'error';
+    } finally {
+        // Re-enable run button
+        runBtn.disabled = false;
+        runBtn.textContent = '▶ Run Code';
+    }
+}
+
+// Function to reset code to default
+function resetCode() {
+    const codeEditor = document.getElementById('codeEditor');
+    if (codeEditor) {
+        codeEditor.value = defaultCode;
+        codeEditor.focus();
+    }
+}
+
+// Function to clear output
+function clearOutput() {
+    const outputBox = document.getElementById('codeOutput');
+    const statusEl = document.getElementById('executionStatus');
+    if (outputBox) {
+        outputBox.textContent = 'Run code to see output here...';
+    }
+    if (statusEl) {
+        statusEl.textContent = '';
+        statusEl.className = '';
+    }
+}
+
+// Initialize compiler on page load
+window.addEventListener('load', function() {
+    const codeEditor = document.getElementById('codeEditor');
+    if (codeEditor) {
+        // Set initial code
+        if (codeEditor.value === '') {
+            codeEditor.value = defaultCode;
+        }
+
+        // Add keyboard shortcut: Ctrl+Enter to run code
+        codeEditor.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                runCode();
+            }
+        });
+
+        // Add support for Tab key in textarea
+        codeEditor.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + '\t' + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 1;
+            }
+        });
+    }
+});
+
+// ============ CELEBRATION SYSTEM ============
+
+function showCelebration() {
+    console.log('showCelebration called');
+    
+    const modal = document.getElementById('celebrationModal');
+    if (!modal) {
+        console.log('Modal not found');
+        return;
+    }
+
+    // Show the modal with a slight delay to ensure rendering
+    setTimeout(() => {
+        modal.classList.add('show');
+        console.log('Modal shown');
+        
+        // Start confetti animation
+        startConfetti();
+        
+        // Play celebration sound
+        playCelebrationSound();
+    }, 100);
+}
+
+function closeCelebration() {
+    const modal = document.getElementById('celebrationModal');
+    if (modal) {
+        modal.classList.remove('show');
+    }
+    stopConfetti();
+}
+
+// Confetti animation
+function startConfetti() {
+    const canvas = document.getElementById('confetti');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const confettiPieces = [];
+    const confettiCount = 150;
+    const colors = ['#ff8c00', '#ff6b35', '#ffa500', '#ffb84d', '#ffd699', '#fff', '#000'];
+
+    // Create confetti pieces
+    for (let i = 0; i < confettiCount; i++) {
+        confettiPieces.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            vx: (Math.random() - 0.5) * 8,
+            vy: Math.random() * 5 + 5,
+            size: Math.random() * 3 + 2,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * Math.PI * 2,
+            rotationVel: (Math.random() - 0.5) * 0.2
+        });
+    }
+
+    function animate() {
+        // Clear canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Update and draw confetti
+        for (let piece of confettiPieces) {
+            piece.x += piece.vx;
+            piece.y += piece.vy;
+            piece.vy += 0.2; // Gravity
+            piece.rotation += piece.rotationVel;
+
+            // Draw confetti piece
+            ctx.save();
+            ctx.translate(piece.x, piece.y);
+            ctx.rotate(piece.rotation);
+            ctx.fillStyle = piece.color;
+            ctx.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size);
+            ctx.restore();
+        }
+
+        // Stop animation when confetti falls below screen
+        const allBelow = confettiPieces.every(p => p.y > canvas.height);
+        if (!allBelow) {
+            requestAnimationFrame(animate);
+        }
+    }
+
+    animate();
+}
+
+function stopConfetti() {
+    const canvas = document.getElementById('confetti');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+}
+
+function playCelebrationSound() {
+    // Create a simple beep sound using Web Audio API
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 587.33, 659.25, 783.99]; // C5, D5, E5, G5
+
+        let currentTime = audioContext.currentTime;
+        notes.forEach((frequency, index) => {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            osc.frequency.value = frequency;
+            osc.type = 'sine';
+            
+            gain.gain.setValueAtTime(0.3, currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, currentTime + 0.2);
+
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+
+            osc.start(currentTime + index * 0.15);
+            osc.stop(currentTime + index * 0.15 + 0.2);
+        });
+    } catch (e) {
+        // Audio context not available, continue silently
+    }
+}
+
+// Test celebration function (for debugging)
+window.testCelebration = function() {
+    console.log('Testing celebration...');
+    showCelebration();
+};
+
